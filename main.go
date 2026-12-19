@@ -46,7 +46,7 @@ func New(processName string, lockfilePath string, logger *slog.Logger, debug boo
 		return
 	}
 
-	locker.printInfo("New: lockfile=%s\n", locker.GetLockfileName())
+	locker.printDebug("New: lockfile=%s\n", locker.GetLockfileName())
 
 	return
 }
