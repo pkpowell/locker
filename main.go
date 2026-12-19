@@ -53,13 +53,11 @@ func New(processName string, lockfilePath string, logger *slog.Logger, debug boo
 
 func (locker *Locker) printInfo(format string, s ...any) {
 	locker.logger.Info(fmt.Sprintf(format, s...))
-	// fmt.Println("INFO: ", fmt.Sprintf(format, s...))
 }
 
 func (locker *Locker) printDebug(format string, s ...any) {
 	if locker.debug {
 		locker.logger.Debug(fmt.Sprintf(format, s...))
-		// fmt.Println("DEBUG: ", fmt.Sprintf(format, s...))
 	}
 }
 
@@ -174,7 +172,7 @@ func (locker *Locker) updatePID() (err error) {
 		return fmt.Errorf("locker.lockfile.Write error %w", err)
 	}
 
-	fmt.Printf("%d bytes written to lockfile\n", n)
+	locker.printDebug("%d bytes written to lockfile\n", n)
 	return nil
 }
 
