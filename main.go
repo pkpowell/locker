@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"os"
 	"path"
 	"strconv"
@@ -24,15 +25,19 @@ type Locker struct {
 	file        string
 	processName string
 	debug       bool
+
+	logger *slog.Logger
 }
 
 // New creates a new Locker instance with the given lockfile name and path. Runs init and returns the Locker and any error.
-func New(processName string, lockfilePath string, debug bool) (locker *Locker, err error) {
+func New(processName string, lockfilePath string, logger *slog.Logger, debug bool) (locker *Locker, err error) {
 	locker = &Locker{
 		file:        path.Join(lockfilePath, processName+".lockfile"),
 		processName: processName,
 		pid:         os.Getpid(),
 		debug:       debug,
+
+		logger: logger,
 	}
 
 	err = locker.init()
@@ -41,18 +46,20 @@ func New(processName string, lockfilePath string, debug bool) (locker *Locker, e
 		return
 	}
 
-	printInfo("New: lockfile=%s\n", locker.GetLockfileName())
+	locker.printInfo("New: lockfile=%s\n", locker.GetLockfileName())
 
 	return
 }
 
-func printInfo(format string, s ...any) {
-	fmt.Println("INFO: ", fmt.Sprintf(format, s...))
+func (locker *Locker) printInfo(format string, s ...any) {
+	locker.logger.Info(fmt.Sprintf(format, s...))
+	// fmt.Println("INFO: ", fmt.Sprintf(format, s...))
 }
 
 func (locker *Locker) printDebug(format string, s ...any) {
 	if locker.debug {
-		fmt.Println("DEBUG: ", fmt.Sprintf(format, s...))
+		locker.logger.Debug(fmt.Sprintf(format, s...))
+		// fmt.Println("DEBUG: ", fmt.Sprintf(format, s...))
 	}
 }
 
@@ -94,7 +101,7 @@ func (locker *Locker) init() (err error) {
 
 	// update if line == empty string
 	if line == "" {
-		printInfo("warn: no data in lockfile")
+		locker.printInfo("warn: no data in lockfile")
 		locker.updatePID()
 	}
 
